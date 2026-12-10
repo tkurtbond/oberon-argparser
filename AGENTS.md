@@ -6,7 +6,7 @@ its example programs `Simple.Mod`, `Commands.Mod`, `OneName.Mod` and
 `Folded.Mod` (a parser with a `filter`, which opp uses on VAX/VMS to
 lowercase options).
 It moved here, with its history, from `~/Repos/Oberon/oberon-tools`.
-It also holds `Err.Mod`, text output to standard error, which moved
+It also holds `voc/Err.Mod`, text output to standard error, which moved
 here from oberon-tools so that it is installed with `ArgParser.Mod`.
 
 ## Build / test / install
@@ -39,6 +39,13 @@ make dist-sign       # sign it (gpg, GPG_KEY for another key)
   poc-rtl, has its own `Err` (and `Args`), with the same `String`,
   `Char` and `Ln`, unbuffered, and poc takes a library module before
   any source of that name.
+- **`Err.Mod` lives in `voc/`, not beside `ArgParser.Mod`**: pocls
+  looks for an imported module's source in the importing module's
+  directory first, so an `Err.Mod` there took the place of poc's
+  `Err` for a project with this directory on its pocls import path.
+  The `GNUmakefile` finds it with `vpath`, voc writes its `Err.sym`
+  and `Err.o` in the top directory as for any module, and
+  `make install` copies it as `Err.Mod`.
 - **`make uninstall` removes only what `make install` copied**:
   `ArgParser.Mod` and `Err.Mod` from the first directory in
   `VOC_OBERON_MODULES`. It succeeds if they are already gone. Until

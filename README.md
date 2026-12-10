@@ -46,9 +46,9 @@ directories, and voc builds it into their own build directories.
 `make install` copies it to the first directory in `VOC_OBERON_MODULES`
 (default `/usr/local/sw/versions/oberon/voc/include`).
 
-`make install` also installs `Err.Mod`, which writes text to standard
-error with the interface of `Out` (`String`, `Char` and `Ln`), for voc
-builds. poc's runtime library has its own `Err` and `Args`, which poc
+`make install` also installs `Err.Mod`, from `voc/`, which writes text
+to standard error with the interface of `Out` (`String`, `Char` and
+`Ln`), for voc builds. poc's runtime library has its own `Err` and `Args`, which poc
 builds use instead.
 
 For poc, `make -f pocGNUmakefile install` builds ArgParser into the poc

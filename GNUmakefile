@@ -5,10 +5,15 @@ VOCMAIN=-m
 # make install copies the shared modules to the first directory in
 # VOC_OBERON_MODULES (a colon-separated list), where other repos' makefiles
 # find them.  Err is for voc builds: poc has its own, in its runtime
-# library.
+# library.  It is in voc/, apart from ArgParser.Mod, so that a tool that
+# looks for an imported module's source beside the module importing it
+# (pocls does) finds poc's Err, not this one; voc writes its Err.sym and
+# Err.o here all the same, and make install copies it as Err.Mod.
 VOC_OBERON_MODULES ?= /usr/local/sw/versions/oberon/voc/include/
 INSTALLDIR = $(firstword $(subst :, ,$(VOC_OBERON_MODULES)))
-MODULES = ArgParser.Mod Err.Mod
+MODULES = ArgParser.Mod voc/Err.Mod
+OBJECTS = $(notdir $(MODULES:.Mod=.o))
+vpath %.Mod voc
 
 PROGRAMS=Simple Commands OneName Folded
 
@@ -19,7 +24,7 @@ DISTDIR = dist
 
 .PHONY: all clean test test-verbose install uninstall dist distcheck dist-sign
 
-all: $(PROGRAMS) $(MODULES:.Mod=.o)
+all: $(PROGRAMS) $(OBJECTS)
 
 # All the example programs import ArgParser, so they need its symbol file
 # (built along with ArgParser.o) and are rebuilt when it changes.
@@ -46,13 +51,13 @@ test-verbose: all
 	./tests/run-tests.sh -v
 
 # Install only a module that compiles.
-install: $(MODULES:.Mod=.o)
+install: $(OBJECTS)
 	install -d $(INSTALLDIR)
 	install -m 644 $(MODULES) $(INSTALLDIR)
 
 # Remove what make install copied, and only that.
 uninstall:
-	rm -f $(addprefix $(INSTALLDIR)/,$(MODULES))
+	rm -f $(addprefix $(INSTALLDIR)/,$(notdir $(MODULES)))
 
 # make dist writes $(DISTDIR)/$(DISTNAME).tar.gz, what git tracks at HEAD
 # under $(DISTNAME)/, and its .sha256. It refuses a working tree that
