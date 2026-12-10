@@ -1,0 +1,4 @@
+{
+  "importPath": ["~/Repos/Oberon/Peaseblossom/rtl/llvm"],
+  "arguments": ["-clear-library-path"]
+}
