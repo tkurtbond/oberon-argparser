@@ -24,8 +24,14 @@ make dist-sign       # sign it (gpg, GPG_KEY for another key)
 ```
 
 - The `GNUmakefile` builds a library module with `voc -f -s` and a
-  program with `voc -f -m`. A new program goes in `PROGRAMS` and in
-  `.gitignore`.
+  program with `voc -f -m`, in `voc-build/`: voc has no option for
+  where its output goes, so it runs there and is given each source by
+  its absolute path, as in oberon-tools. Each module's `.sym`, `.c`,
+  `.h` and `.o`, and the programs, land there and not beside the
+  sources. `tests/run-tests.sh` runs the programs from `voc-build/`
+  unless `BINDIR` says otherwise, and `make clean` removes it. A new
+  program goes in `PROGRAMS`. `.gitignore` already ignores
+  `voc-build/`.
 - **Other repos don't keep a copy of `ArgParser.Mod` or `Err.Mod`.**
   Their makefiles find them through `vpath` in `VOC_OBERON_MODULES`, a colon-separated list
   of directories (default `/usr/local/sw/versions/oberon/voc/include`),
@@ -44,7 +50,7 @@ make dist-sign       # sign it (gpg, GPG_KEY for another key)
   directory first, so an `Err.Mod` there took the place of poc's
   `Err` for a project with this directory on its pocls import path.
   The `GNUmakefile` finds it with `vpath`, voc writes its `Err.sym`
-  and `Err.o` in the top directory as for any module, and
+  and `Err.o` in `voc-build/` as for any module, and
   `make install` copies it as `Err.Mod`.
 - **`make uninstall` removes only what `make install` copied**:
   `ArgParser.Mod` and `Err.Mod` from the first directory in

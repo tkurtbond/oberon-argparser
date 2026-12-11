@@ -8,12 +8,19 @@ VOCMAIN=-m
 # library.  It is in voc/, apart from ArgParser.Mod, so that a tool that
 # looks for an imported module's source beside the module importing it
 # (pocls does) finds poc's Err, not this one; voc writes its Err.sym and
-# Err.o here all the same, and make install copies it as Err.Mod.
+# Err.o in BUILDDIR as for any module, and make install copies it as
+# Err.Mod.
 VOC_OBERON_MODULES ?= /usr/local/sw/versions/oberon/voc/include/
 INSTALLDIR = $(firstword $(subst :, ,$(VOC_OBERON_MODULES)))
 MODULES = ArgParser.Mod voc/Err.Mod
 OBJECTS = $(notdir $(MODULES:.Mod=.o))
 vpath %.Mod voc
+
+# voc writes everything it builds - each module's .sym, .c, .h and .o, and
+# the programs - in the current directory, so it runs in BUILDDIR, given
+# each source by its absolute path, to keep all that out of the sources,
+# as in oberon-tools.
+BUILDDIR = voc-build
 
 PROGRAMS=Simple Commands OneName Folded
 
@@ -24,34 +31,37 @@ DISTDIR = dist
 
 .PHONY: all clean test test-verbose install uninstall dist distcheck dist-sign
 
-all: $(PROGRAMS) $(OBJECTS)
+all: $(addprefix $(BUILDDIR)/,$(PROGRAMS) $(OBJECTS))
+
+$(BUILDDIR):
+	mkdir -p $@
 
 # All the example programs import ArgParser, so they need its symbol file
 # (built along with ArgParser.o) and are rebuilt when it changes.
-$(PROGRAMS): ArgParser.o
+$(addprefix $(BUILDDIR)/,$(PROGRAMS)): $(BUILDDIR)/ArgParser.o
 
 # ArgParser writes its errors to standard error with Err.
-ArgParser.o: Err.o
+$(BUILDDIR)/ArgParser.o: $(BUILDDIR)/Err.o
 
 
-%: %.Mod
-	$(VOC) $(VOCFLAGS) $(VOCMAIN) $<
+$(BUILDDIR)/%: %.Mod | $(BUILDDIR)
+	cd $(BUILDDIR) && $(VOC) $(VOCFLAGS) $(VOCMAIN) $(abspath $<)
 
-%.o : %.Mod
-	$(VOC) $(VOCFLAGS) -s $<
+$(BUILDDIR)/%.o : %.Mod | $(BUILDDIR)
+	cd $(BUILDDIR) && $(VOC) $(VOCFLAGS) -s $(abspath $<)
 
 
 # Run the fixtures in tests/ against the example programs and report how
 # many passed and failed.  See tests/run-tests.sh for the fixture format.
 test: all
-	./tests/run-tests.sh
+	BINDIR=$(BUILDDIR) ./tests/run-tests.sh
 
 # Like test, but announces each test and its outcome as it goes.
 test-verbose: all
-	./tests/run-tests.sh -v
+	BINDIR=$(BUILDDIR) ./tests/run-tests.sh -v
 
 # Install only a module that compiles.
-install: $(OBJECTS)
+install: $(addprefix $(BUILDDIR)/,$(OBJECTS))
 	install -d $(INSTALLDIR)
 	install -m 644 $(MODULES) $(INSTALLDIR)
 
@@ -94,5 +104,4 @@ dist-sign:
 	  $(DISTDIR)/$(DISTNAME).tar.gz
 
 clean:
-	-rm -fv $(PROGRAMS) *.c *.h *.o *.sym
-	-rm -rfv *.dSYM $(DISTDIR)
+	-rm -rfv $(BUILDDIR) $(DISTDIR)

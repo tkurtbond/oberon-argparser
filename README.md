@@ -27,7 +27,7 @@ It moved here, with its history, from
 ## Building, testing and installing
 
 ```sh
-make                 # build the example programs with voc
+make                 # build the example programs with voc, in voc-build/
 make test            # build, then run the fixtures in tests/
 make install         # copy ArgParser.Mod and Err.Mod to VOC_OBERON_MODULES
 make uninstall       # remove them from VOC_OBERON_MODULES

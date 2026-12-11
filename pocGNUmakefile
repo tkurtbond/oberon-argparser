@@ -4,12 +4,13 @@
 #   make -f pocGNUmakefile
 #
 # poc builds in poc-build/, where the sources it needs are symlinked, for
-# two reasons. What it writes - each module's .sym (in text), .ll and .o,
-# and the programs - lands there and not next to the sources, where it
-# would overwrite voc's symbol files (voc then ignores them, "warning 306
-# inappropriate symbol file ignored", until they are rebuilt). And poc does
-# not see what voc leaves here: it compiles a Module.c beside Module.Mod as
-# the module's part in C, which voc's generated ArgParser.c is not.
+# two reasons, as voc builds in voc-build/ (see GNUmakefile). What it
+# writes - each module's .sym (in text), .ll and .o, and the programs -
+# lands there and not in the same directory as voc's, where it would
+# overwrite voc's symbol files (voc then ignores them, "warning 306
+# inappropriate symbol file ignored", until they are rebuilt). And poc
+# does not see what voc writes: it compiles a Module.c beside Module.Mod
+# as the module's part in C, which voc's generated ArgParser.c is not.
 #
 # Args and Err come from poc-rtl, so voc/Err.Mod (the voc version) is not
 # linked into poc-build/.
