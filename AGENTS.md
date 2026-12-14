@@ -2,9 +2,9 @@
 
 Working notes for an agent in this repo, which holds `ArgParser.Mod`,
 an Oberon-2 command-line parser built with voc (Vishap Oberon), and
-its example programs `Simple.Mod`, `Commands.Mod`, `OneName.Mod` and
+its example programs `Simple.Mod`, `Commands.Mod`, `OneName.Mod`,
 `Folded.Mod` (a parser with a `filter`, which opp uses on VAX/VMS to
-lowercase options).
+lowercase options) and `Layout.Mod` (the usage's layout).
 It moved here, with its history, from `~/Repos/Oberon/oberon-tools`.
 It also holds `voc/Err.Mod`, text output to standard error, which moved
 here from oberon-tools so that it is installed with `ArgParser.Mod`.
@@ -85,7 +85,7 @@ make dist-sign       # sign it (gpg, GPG_KEY for another key)
   `UsageErrorStatus` (2) through `Platform.Exit`, not `HALT`, which
   in voc writes `Terminated by Halt(N).`.
 - **Regenerate fixtures from real runs; never hand-edit one that
-  embeds generated text.** 31 fixtures embed a program's usage text
+  embeds generated text.** 41 fixtures embed a program's usage text
   (help, and most errors, print it), so a change to `Usage` or to an
   example program's options means regenerating all of them.
 - **Build fixture argument lists in Python (`subprocess` with a list),

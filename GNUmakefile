@@ -22,7 +22,7 @@ vpath %.Mod voc
 # as in oberon-tools.
 BUILDDIR = voc-build
 
-PROGRAMS=Simple Commands OneName Folded
+PROGRAMS=Simple Commands OneName Folded Layout
 
 # The version make dist releases; NEWS.md must have a section for it.
 VERSION = 0.1.0

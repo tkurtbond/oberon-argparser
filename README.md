@@ -7,7 +7,21 @@ programs built with voc (Vishap Oberon): long and short options,
 clustered short options, integer and string option values, `--` to
 end options, and usage messages.
 
-A parser's `Usage` prints on standard output, for a program's `--help`.
+A parser's `Usage` prints on standard output, for a program's `--help`:
+its description, then a line for each option, with the option's
+description from column 31, wrapped to end by column 79, and then the
+usage of each of its commands.  It looks like the usage of the Ada
+[`arg_parser`](https://github.com/tkurtbond/arg_parser):
+
+```
+simple [options] arguments...
+
+-h, --help                    Display help message and exit.
+-s ARG, --string=ARG          Call callback on string argument.
+-a                            Option with short name only.
+--long-name                   Option with long name only.
+```
+
 A mistake on the command line, such as an unknown option or a missing
 argument, prints an error and the usage on standard error, and exits
 with status 2 (`UsageErrorStatus`).
@@ -17,9 +31,10 @@ before it is parsed, to change it: on VAX/VMS, where DCL makes what is
 not quoted capitals, a program lowercases its options. A command's
 parser without a filter uses the one above it.
 
-`Simple.Mod`, `Commands.Mod`, `OneName.Mod` and `Folded.Mod` are
-example programs, and the fixtures in `tests/` test ArgParser through
-them. `Folded.Mod` has a filter.
+`Simple.Mod`, `Commands.Mod`, `OneName.Mod`, `Folded.Mod` and
+`Layout.Mod` are example programs, and the fixtures in `tests/` test
+ArgParser through them. `Folded.Mod` has a filter, and `Layout.Mod`
+tests how the usage is laid out.
 
 It moved here, with its history, from
 [`oberon-tools`](https://github.com/tkurtbond/oberon-tools).

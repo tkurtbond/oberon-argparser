@@ -17,6 +17,11 @@ CONST
      program's other errors can then use 1. *)
   UsageErrorStatus* = 2;
 
+  (* The usage shows each option's description from column DescColumn + 1,
+     wrapped to end by column UsageWidth. *)
+  DescColumn = 30;
+  UsageWidth = 79;
+
 TYPE
   String* = ARRAY MaxStringLength + 1 OF CHAR;
 
@@ -189,9 +194,45 @@ END AddCommand;
 
 (* --- Usage / Help Display --- *)
 
-(* Show the description and options of one parser, without its commands. *)
+(* Write n blanks. *)
+PROCEDURE WriteBlanks(n: INTEGER);
+BEGIN
+  WHILE n > 0 DO WriteChar(" "); DEC(n) END
+END WriteBlanks;
+
+(* Write desc, which starts at column DescColumn + 1, wrapped at word
+   boundaries so that its lines end by column UsageWidth.  Each line after
+   the first starts at column DescColumn + 1 too.  The blanks between two
+   words on one line are kept as they are in desc; a word longer than a
+   line is written whole. *)
+PROCEDURE WriteDescription(VAR desc: ARRAY OF CHAR);
+VAR i, start, gap, col: INTEGER;
+BEGIN
+  col := DescColumn; i := 0;
+  WHILE (i < LEN(desc)) & (desc[i] # 0X) DO
+    gap := 0;
+    WHILE (i < LEN(desc)) & (desc[i] = " ") DO INC(gap); INC(i) END;
+    start := i;
+    WHILE (i < LEN(desc)) & (desc[i] # 0X) & (desc[i] # " ") DO INC(i) END;
+    IF i > start THEN
+      IF col = DescColumn THEN
+        gap := 0
+      ELSIF col + gap + (i - start) > UsageWidth THEN
+        WriteLn; WriteBlanks(DescColumn); col := DescColumn; gap := 0
+      END;
+      WriteBlanks(gap);
+      col := col + gap + (i - start);
+      WHILE start < i DO WriteChar(desc[start]); INC(start) END
+    END
+  END
+END WriteDescription;
+
+(* Show the description and options of one parser, without its commands.
+   Each option's names, as "-s ARG, --string=ARG", come first, and its
+   description starts at column DescColumn + 1, on the next line if the
+   names leave no blank before it. *)
 PROCEDURE UsageOptions(p: Parser);
-VAR opt: Option;
+VAR opt: Option; width, i: INTEGER;
 BEGIN
   IF p.description # "" THEN
     WriteString(p.description); WriteLn
@@ -199,20 +240,30 @@ BEGIN
   WriteLn;
   opt := p.options;
   WHILE opt # NIL DO
-    WriteString("  ");
+    width := 0;
     IF opt.shortName # 0X THEN
-      WriteChar("-"); WriteChar(opt.shortName);
-      IF opt.argRequired THEN WriteString(" <arg>") END
+      WriteChar("-"); WriteChar(opt.shortName); INC(width, 2);
+      IF opt.argRequired THEN WriteString(" ARG"); INC(width, 4) END
     END;
-    IF (opt.shortName # 0X) & (opt.longName # "") THEN WriteString(", ") END;
+    IF (opt.shortName # 0X) & (opt.longName # "") THEN
+      WriteString(", "); INC(width, 2)
+    END;
     IF opt.longName # "" THEN
-      WriteString("--"); WriteString(opt.longName)
+      WriteString("--"); WriteString(opt.longName); INC(width, 2);
+      i := 0;
+      WHILE (i < LEN(opt.longName)) & (opt.longName[i] # 0X) DO INC(i) END;
+      INC(width, i);
+      IF opt.argRequired THEN WriteString("=ARG"); INC(width, 4) END
     END;
-    IF opt.argRequired & (opt.longName # "") THEN WriteString(" <arg>") END;
-    WriteLn;
     IF opt.description # "" THEN
-      WriteString("      "); WriteString(opt.description); WriteLn
+      IF width > DescColumn - 1 THEN
+        WriteLn; WriteBlanks(DescColumn)
+      ELSE
+        WriteBlanks(DescColumn - width)
+      END;
+      WriteDescription(opt.description)
     END;
+    WriteLn;
     opt := opt.next
   END
 END UsageOptions;

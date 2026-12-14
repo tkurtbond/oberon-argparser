@@ -8,23 +8,17 @@ output
 Error: Invalid integer value for option -c, --count: abc
 list [options] patterns...  List items.
 
-  -c <arg>, --count <arg>
-      Call callback on count argument.
+-c ARG, --count=ARG           Call callback on count argument.
 
 commands [options] [command [options]] arguments...
 
-  -h, --help
-      Display help message and exit.
-  -v, --verbose
-      Call callback for verbose.
+-h, --help                    Display help message and exit.
+-v, --verbose                 Call callback for verbose.
 
 add [options] items...  Add items.
 
-  -n <arg>, --name <arg>
-      Call callback on name argument.
+-n ARG, --name=ARG            Call callback on name argument.
 
 list [options] patterns...  List items.
 
-  -c <arg>, --count <arg>
-      Call callback on count argument.
-Terminated by Halt(1). 
+-c ARG, --count=ARG           Call callback on count argument.

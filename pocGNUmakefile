@@ -43,7 +43,7 @@ LIBRARY = argparser
 MODULES = ArgParser
 BUILDDIR = poc-build
 LIBDIR = $(BUILDDIR)/lib
-PROGRAMS = Simple Commands OneName Folded
+PROGRAMS = Simple Commands OneName Folded Layout
 
 # $(call variant-flags,<variant>) gives poc's flags for a variant: O2-g gives
 # -O2 -g.

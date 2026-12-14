@@ -2,6 +2,16 @@
 
 What changed in each release of ArgParser, newest first.
 
+## Unreleased
+
+- The usage is laid out as the Ada `arg_parser`'s is: each option on
+  one line, unindented, as `-s ARG, --string=ARG`, with its description
+  from column 31.  If the names reach column 30, the description starts
+  on the next line at column 31.  A description is wrapped at its
+  blanks to end by column 79, its later lines at column 31; a word
+  longer than a line is written whole.  A program whose tests embed its
+  usage needs them regenerated.
+
 ## 0.1.0 (2026-10-18)
 
 The first release. ArgParser parses the command line of an Oberon-2
