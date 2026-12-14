@@ -11,6 +11,18 @@ What changed in each release of ArgParser, newest first.
   blanks to end by column 79, its later lines at column 31; a word
   longer than a line is written whole.  A program whose tests embed its
   usage needs them regenerated.
+- The usage fits the terminal: its lines end one column short of the
+  width `COLUMNS` gives, or else of the terminal the usage goes to,
+  held between columns 50 and 100, and by column 79 when neither is
+  known (a file or a pipe).  `SetWidth` sets the width.  The width comes
+  from a new module, `ArgParserHost`, which `make install` installs
+  with `ArgParser.Mod` and `Err.Mod`: a voc makefile that builds
+  ArgParser must build it too, before `ArgParser.o`, and build clean
+  once: voc keeps a symbol file whose interface hasn't changed, and a
+  module's symbol file lists the modules a program must link, so an old
+  one that imports ArgParser leaves `ArgParserHost.o` out of the link
+  ("undefined reference to `ArgParserHost_Columns`").  A program's tests
+  that embed its usage should unset `COLUMNS`.
 
 ## 0.1.0 (2026-10-18)
 

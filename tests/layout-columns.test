@@ -1,0 +1,34 @@
+# COLUMNS=60 makes the usage's lines end by column 59
+program Layout
+arg --help
+env COLUMNS=60
+status 0
+output
+layout [options]
+
+-h, --help                    Display help message and
+                              exit.
+-f ARG, --fit-just-before=ARG The names are 29 columns
+                              wide, leaving one blank
+                              before the description.
+-o ARG, --one-column-wider=ARG
+                              The names are 30 columns
+                              wide, so the description
+                              starts on the next line.
+-w, --wrap                    A description too long for
+                              one line is wrapped at the
+                              blanks between its words.
+                              Two blanks after a sentence
+                              are kept within a line, and
+                              dropped where the line
+                              breaks.
+--long-word                   This line breaks before a
+                              word too long for any line:
+                              abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz,
+                              which is written whole.
+-W ARG, --width=ARG           End the usage's lines by this
+                              column, at least 50, in place
+                              of the width of the terminal;
+                              0 for the terminal's.
+-n
+--no-description-and-names-wider-than-the-column

@@ -9,10 +9,12 @@ VOCMAIN=-m
 # looks for an imported module's source beside the module importing it
 # (pocls does) finds poc's Err, not this one; voc writes its Err.sym and
 # Err.o in BUILDDIR as for any module, and make install copies it as
-# Err.Mod.
+# Err.Mod.  voc/ArgParserHost.Mod, which finds the width of the terminal,
+# is voc's version of ArgParserHost.Mod, poc's, beside ArgParser.Mod, and
+# is installed as ArgParserHost.Mod.
 VOC_OBERON_MODULES ?= /usr/local/sw/versions/oberon/voc/include/
 INSTALLDIR = $(firstword $(subst :, ,$(VOC_OBERON_MODULES)))
-MODULES = ArgParser.Mod voc/Err.Mod
+MODULES = ArgParser.Mod voc/Err.Mod voc/ArgParserHost.Mod
 OBJECTS = $(notdir $(MODULES:.Mod=.o))
 vpath %.Mod voc
 
@@ -40,8 +42,14 @@ $(BUILDDIR):
 # (built along with ArgParser.o) and are rebuilt when it changes.
 $(addprefix $(BUILDDIR)/,$(PROGRAMS)): $(BUILDDIR)/ArgParser.o
 
-# ArgParser writes its errors to standard error with Err.
-$(BUILDDIR)/ArgParser.o: $(BUILDDIR)/Err.o
+# ArgParser writes its errors to standard error with Err, and finds the
+# width of the terminal with ArgParserHost.
+$(BUILDDIR)/ArgParser.o: $(BUILDDIR)/Err.o $(BUILDDIR)/ArgParserHost.o
+
+# voc's ArgParserHost is in voc/; the one beside ArgParser.Mod is poc's,
+# which the pattern rule below would find first.
+$(BUILDDIR)/ArgParserHost.o: voc/ArgParserHost.Mod | $(BUILDDIR)
+	cd $(BUILDDIR) && $(VOC) $(VOCFLAGS) -s $(abspath $<)
 
 
 $(BUILDDIR)/%: %.Mod | $(BUILDDIR)

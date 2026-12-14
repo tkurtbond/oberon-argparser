@@ -1,6 +1,6 @@
 MODULE ArgParser;
 
-IMPORT Args, Err, Out, Platform, Strings;
+IMPORT Args, ArgParserHost, Err, Out, Platform, Strings;
 
 CONST
   NoArgOption* = 0;
@@ -18,9 +18,15 @@ CONST
   UsageErrorStatus* = 2;
 
   (* The usage shows each option's description from column DescColumn + 1,
-     wrapped to end by column UsageWidth. *)
+     wrapped to end by column usageWidth: one less than the width of the
+     terminal it goes to, held between MinWidth and MaxWidth, or
+     DefaultWidth if that is not known.  The environment variable COLUMNS,
+     if it is set, gives the terminal's width, and SetWidth sets
+     usageWidth itself. *)
   DescColumn = 30;
-  UsageWidth = 79;
+  MinWidth = 50;      (* Room for 20 columns of description. *)
+  MaxWidth = 100;
+  DefaultWidth = 79;
 
 TYPE
   String* = ARRAY MaxStringLength + 1 OF CHAR;
@@ -82,10 +88,60 @@ VAR
   WriteChar: PROCEDURE (ch: CHAR);
   WriteLn: PROCEDURE;
 
+  usageWidth: INTEGER;  (* The column the usage's lines end by. *)
+  widthSet: INTEGER;    (* The width SetWidth set, or 0 if none. *)
+
 (* --- Output --- *)
+
+(* The width of the terminal: COLUMNS, if it is set to a positive number,
+   or else the width of the terminal standard output goes to (standard
+   error if err); 0 if neither says. *)
+PROCEDURE TerminalColumns(err: BOOLEAN): INTEGER;
+VAR value: ARRAY 16 OF CHAR; i, columns: INTEGER;
+BEGIN
+  columns := 0;
+  IF Platform.getEnv("COLUMNS", value) THEN
+    i := 0;
+    WHILE (value[i] >= "0") & (value[i] <= "9") & (columns <= 9999) DO
+      columns := columns * 10 + (ORD(value[i]) - ORD("0")); INC(i)
+    END;
+    IF (value[i] # 0X) OR (columns > 9999) THEN columns := 0 END
+  END;
+  IF columns = 0 THEN columns := ArgParserHost.Columns(err) END;
+  RETURN columns
+END TerminalColumns;
+
+(* Set usageWidth for the usage about to go to standard output (standard
+   error if err). *)
+PROCEDURE FindWidth(err: BOOLEAN);
+VAR columns: INTEGER;
+BEGIN
+  IF widthSet > 0 THEN
+    usageWidth := widthSet
+  ELSE
+    columns := TerminalColumns(err);
+    IF columns <= 0 THEN usageWidth := DefaultWidth
+    ELSIF columns - 1 < MinWidth THEN usageWidth := MinWidth
+    ELSIF columns - 1 > MaxWidth THEN usageWidth := MaxWidth
+    ELSE usageWidth := columns - 1
+    END
+  END
+END FindWidth;
+
+(* Make the usage's lines end by column width, wherever it goes, in place
+   of the width found from COLUMNS or the terminal; at least MinWidth (50).
+   SetWidth(0) goes back to finding it. *)
+PROCEDURE SetWidth*(width: INTEGER);
+BEGIN
+  IF width <= 0 THEN widthSet := 0
+  ELSIF width < MinWidth THEN widthSet := MinWidth
+  ELSE widthSet := width
+  END
+END SetWidth;
 
 PROCEDURE UseOut;
 BEGIN
+  FindWidth(FALSE);
   WriteString := Out.String; WriteChar := Out.Char; WriteLn := Out.Ln
 END UseOut;
 
@@ -94,6 +150,7 @@ END UseOut;
 PROCEDURE UseErr;
 BEGIN
   Out.Flush;
+  FindWidth(TRUE);
   WriteString := Err.String; WriteChar := Err.Char; WriteLn := Err.Ln
 END UseErr;
 
@@ -201,7 +258,7 @@ BEGIN
 END WriteBlanks;
 
 (* Write desc, which starts at column DescColumn + 1, wrapped at word
-   boundaries so that its lines end by column UsageWidth.  Each line after
+   boundaries so that its lines end by column usageWidth.  Each line after
    the first starts at column DescColumn + 1 too.  The blanks between two
    words on one line are kept as they are in desc; a word longer than a
    line is written whole. *)
@@ -217,7 +274,7 @@ BEGIN
     IF i > start THEN
       IF col = DescColumn THEN
         gap := 0
-      ELSIF col + gap + (i - start) > UsageWidth THEN
+      ELSIF col + gap + (i - start) > usageWidth THEN
         WriteLn; WriteBlanks(DescColumn); col := DescColumn; gap := 0
       END;
       WriteBlanks(gap);
@@ -550,5 +607,6 @@ BEGIN
 END ParseArguments;
 
 BEGIN
-  UseOut
+  widthSet := 0; usageWidth := DefaultWidth;
+  WriteString := Out.String; WriteChar := Out.Char; WriteLn := Out.Ln
 END ArgParser.

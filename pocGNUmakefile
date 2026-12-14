@@ -13,7 +13,9 @@
 # as the module's part in C, which voc's generated ArgParser.c is not.
 #
 # Args and Err come from poc-rtl, so voc/Err.Mod (the voc version) is not
-# linked into poc-build/.
+# linked into poc-build/.  ArgParserHost.Mod, which finds the width of the
+# terminal, is poc's version (voc's is voc/ArgParserHost.Mod), and its
+# part in C, ArgParserHost.c, is linked there beside it.
 #
 # The programs take ArgParser from the library built in poc-build/lib/, so
 # the tests test this checkout and what make install would install.
@@ -40,7 +42,7 @@ VARIANTS := $(MODELS) $(addsuffix -g,$(MODELS))
 unexport POC_LIBRARY_PATH
 
 LIBRARY = argparser
-MODULES = ArgParser
+MODULES = ArgParserHost ArgParser
 BUILDDIR = poc-build
 LIBDIR = $(BUILDDIR)/lib
 PROGRAMS = Simple Commands OneName Folded Layout
@@ -66,8 +68,11 @@ $(BUILDDIR):
 $(BUILDDIR)/%.Mod: %.Mod | $(BUILDDIR)
 	ln -sf ../$< $@
 
+$(BUILDDIR)/%.c: %.c | $(BUILDDIR)
+	ln -sf ../$< $@
+
 # Built in poc-build/lib/, away from voc's ArgParser.c.
-$(LIBDIR)/$(LIBRARY)-%.stamp: $(MODULES:%=$(BUILDDIR)/%.Mod) $(POCBIN)
+$(LIBDIR)/$(LIBRARY)-%.stamp: $(MODULES:%=$(BUILDDIR)/%.Mod) $(BUILDDIR)/ArgParserHost.c $(POCBIN)
 	mkdir -p $(LIBDIR)
 	cd $(BUILDDIR) && $(POC) $(call variant-flags,$*) -output-dir lib -library $(LIBRARY) $(MODULES:%=%.Mod)
 	touch $@

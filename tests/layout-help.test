@@ -20,5 +20,8 @@ layout [options]
                               line:
                               abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz,
                               which is written whole.
+-W ARG, --width=ARG           End the usage's lines by this column, at least
+                              50, in place of the width of the terminal; 0 for
+                              the terminal's.
 -n
 --no-description-and-names-wider-than-the-column

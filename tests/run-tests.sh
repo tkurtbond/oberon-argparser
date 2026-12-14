@@ -18,7 +18,8 @@
 #   arg VALUE        one command line argument; repeat for each argument
 #                    (a bare "arg" is an empty argument)
 #   env NAME=VALUE   set an environment variable for the program; repeat
-#                    for each variable (optional)
+#                    for each variable (optional); COLUMNS, which sets
+#                    the usage's width, is unset unless a fixture sets it
 #   dir DIRECTORY    run the program in this directory (optional)
 #   input FILE       the program's standard input, relative to DIRECTORY
 #                    (optional; default /dev/null, so no test can hang
@@ -106,7 +107,7 @@ for fixture in "${fixtures[@]}"; do
     /*) exe=$bindir/$program ;;
     *)  exe=$root/$bindir/$program ;;
   esac
-  raw=$(cd "$dir" && env "${envs[@]}" "$exe" "${args[@]}" < "$input" 2>&1)
+  raw=$(cd "$dir" && env -u COLUMNS "${envs[@]}" "$exe" "${args[@]}" < "$input" 2>&1)
   got=$?
   raw=${raw//"$exe"/$program}
   actual=$(printf '%s\n' "$raw" | strip)
