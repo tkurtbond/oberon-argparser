@@ -2,7 +2,7 @@
 
 What changed in each release of ArgParser, newest first.
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-22)
 
 The usage has a new layout, and fits the terminal.
 
