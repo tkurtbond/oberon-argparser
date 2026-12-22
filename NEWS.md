@@ -4,31 +4,40 @@ What changed in each release of ArgParser, newest first.
 
 ## 0.2.0 (unreleased)
 
-- The usage is laid out as the Ada `arg_parser`'s is: each option on
-  one line, unindented, as `-s ARG, --string=ARG`, with its description
-  from column 31.  If the names reach column 30, the description starts
-  on the next line at column 31.  A description is wrapped at its
-  blanks to end by column 79, its later lines at column 31; a word
-  longer than a line is written whole.  A program whose tests embed its
-  usage needs them regenerated.
-- The usage fits the terminal: its lines end one column short of the
-  width `COLUMNS` gives, or else of the terminal the usage goes to,
-  held between columns 50 and 100, and by column 79 when neither is
-  known (a file or a pipe).  `SetWidth` sets the width.  The width comes
-  from a new module, `ArgParserHost`, which `make install` installs
-  with `ArgParser.Mod` and `Err.Mod`: a voc makefile that builds
-  ArgParser must build it too, before `ArgParser.o`, and build clean
-  once: voc keeps a symbol file whose interface hasn't changed, and a
-  module's symbol file lists the modules a program must link, so an old
-  one that imports ArgParser leaves `ArgParserHost.o` out of the link
-  ("undefined reference to `ArgParserHost_Columns`").  A program's tests
-  that embed its usage should unset `COLUMNS`.
-- `make -f pocGNUmakefile install` puts the library in `POCLIBDIR`,
-  `~/.local/lib/poc` by default.
-- `make install`, for voc, puts the modules in `~/.local/lib/voc/include`
-  if `VOC_OBERON_MODULES` isn't set.
-- `Err.Mod`, for voc, is in `voc/` in the source; `make install` still
-  installs it beside `ArgParser.Mod`.
+The usage has a new layout, and fits the terminal.
+
+**What to do when upgrading:**
+
+- A program whose tests compare its usage needs the expected text made
+  again, and should run them with `COLUMNS` unset.
+- A voc makefile that builds ArgParser must build the new module
+  `ArgParserHost` too, before `ArgParser.o`. Build clean once: voc keeps
+  old symbol files, and the link otherwise fails with "undefined
+  reference to `ArgParserHost_Columns`".
+
+**What changed:**
+
+- Each option is on one line, unindented, as `-s ARG, --string=ARG`,
+  with its description from column 31, or on the next line if the names
+  reach column 30. Long descriptions are wrapped, their later lines at
+  column 31 too.
+- The usage's lines end one column short of the terminal's width, held
+  between columns 50 and 100. The width is `COLUMNS`'s if it is set. When
+  it isn't known, as for a file or a pipe, they end by column 79.
+  `SetWidth` sets it instead.
+- The width comes from a new module, `ArgParserHost`, installed with the
+  others. There are versions for poc and voc, and, in `vms/`, one for
+  poc on VAX/VMS.
+- For poc, `make -f pocGNUmakefile install` puts the library in
+  `~/.local/lib/poc` by default. `POCLIBDIR` names another directory, in
+  place of `POC_OBERON_LIBRARIES`.
+- For voc, `make install` uses `~/.local/lib/voc/include` if
+  `VOC_OBERON_MODULES` isn't set.
+- In the source, voc's `Err.Mod` is now in `voc/`. It is installed where
+  it was, beside `ArgParser.Mod`.
+
+It is tested with voc on Linux, and with poc 0.21.0 on Linux, FreeBSD,
+NetBSD and OpenBSD.
 
 ## 0.1.0 (2026-10-18)
 
