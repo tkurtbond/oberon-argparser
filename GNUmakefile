@@ -31,7 +31,7 @@ VERSION = 0.2.0
 DISTNAME = oberon-argparser-$(VERSION)
 DISTDIR = dist
 
-.PHONY: all clean test test-verbose install uninstall dist distcheck dist-sign
+.PHONY: all clean test test-verbose install uninstall set-version dist distcheck dist-sign
 
 all: $(addprefix $(BUILDDIR)/,$(PROGRAMS) $(OBJECTS))
 
@@ -76,6 +76,20 @@ install: $(addprefix $(BUILDDIR)/,$(OBJECTS))
 # Remove what make install copied, and only that.
 uninstall:
 	rm -f $(addprefix $(INSTALLDIR)/,$(notdir $(MODULES)))
+
+DATE ?= $(shell date +%Y-%m-%d)
+
+# make set-version NEW=x.y.z sets VERSION, and gives NEWS.md's section
+# headed "(unreleased)" that version and today's date, or DATE's.
+set-version:
+	@echo '$(NEW)' | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' || { echo "set-version: give NEW=x.y.z" >&2; exit 1; }
+	@grep -Eq '^## .*\(unreleased\)$$|^## $(subst .,\.,$(NEW)) \(' NEWS.md || \
+	  { echo "set-version: NEWS.md has no (unreleased) section, and none for $(NEW)" >&2; exit 1; }
+	sed -i.bak 's/^\(VERSION *:*= *\).*/\1$(NEW)/' GNUmakefile
+	sed -i.bak 's/^## .*(unreleased)$$/## $(NEW) ($(DATE))/' NEWS.md
+	rm -f GNUmakefile.bak NEWS.md.bak
+	@grep -n '^VERSION' GNUmakefile
+	@grep -n '^## $(NEW) ' NEWS.md
 
 # make dist writes $(DISTDIR)/$(DISTNAME).tar.gz, what git tracks at HEAD
 # under $(DISTNAME)/, and its .sha256. It refuses a working tree that

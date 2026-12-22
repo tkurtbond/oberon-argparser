@@ -124,8 +124,10 @@ make dist-sign       # sign it (gpg, GPG_KEY for another key)
 section for each release, `## x.y.z (date)`, newest first, saying what
 changed for a program that uses ArgParser. To release:
 
-1. Set `VERSION`, and write its section in `NEWS.md` (`git log
-   v<last>..`).
+1. Write its section in `NEWS.md` (`git log v<last>..`), headed
+   `(unreleased)` until the day it is released, then `make set-version
+   NEW=x.y.z`, which sets `VERSION` and gives the section the version and
+   date.
 2. `make test` and `make -f pocGNUmakefile test-poc`; then `make
    install` and `make -f pocGNUmakefile install`, and rebuild and test
    the repos that use ArgParser (opp, oberon-tools, Ropes).
