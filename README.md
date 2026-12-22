@@ -75,7 +75,7 @@ it, and the modules it imports, `ArgParserHost.Mod` and `Err.Mod`,
 through `vpath` in `VOC_OBERON_MODULES`, a colon-separated list of
 directories, and voc builds it into their own build directories.
 `make install` copies it to the first directory in `VOC_OBERON_MODULES`
-(default `/usr/local/sw/versions/oberon/voc/include`).
+(default `~/.local/lib/voc/include`).
 
 `make install` also installs `ArgParserHost.Mod`, voc's version, from
 `voc/`, and `Err.Mod`, from `voc/`, which writes text

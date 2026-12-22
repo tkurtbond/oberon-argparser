@@ -12,7 +12,7 @@ VOCMAIN=-m
 # Err.Mod.  voc/ArgParserHost.Mod, which finds the width of the terminal,
 # is voc's version of ArgParserHost.Mod, poc's, beside ArgParser.Mod, and
 # is installed as ArgParserHost.Mod.
-VOC_OBERON_MODULES ?= /usr/local/sw/versions/oberon/voc/include/
+VOC_OBERON_MODULES ?= $(HOME)/.local/lib/voc/include
 INSTALLDIR = $(firstword $(subst :, ,$(VOC_OBERON_MODULES)))
 MODULES = ArgParser.Mod voc/Err.Mod voc/ArgParserHost.Mod
 OBJECTS = $(notdir $(MODULES:.Mod=.o))
@@ -27,7 +27,7 @@ BUILDDIR = voc-build
 PROGRAMS=Simple Commands OneName Folded Layout
 
 # The version make dist releases; NEWS.md must have a section for it.
-VERSION = 0.1.0
+VERSION = 0.2.0
 DISTNAME = oberon-argparser-$(VERSION)
 DISTDIR = dist
 
@@ -85,8 +85,8 @@ uninstall:
 dist:
 	@test -z "$$(git status --porcelain)" || \
 	  { echo "dist: the working tree differs from HEAD" >&2; exit 1; }
-	@grep -q '^## $(VERSION) ' NEWS.md || \
-	  { echo "dist: NEWS.md has no section for $(VERSION)" >&2; exit 1; }
+	@grep -Eq '^## $(subst .,\.,$(VERSION)) \([0-9]{4}-[0-9]{2}-[0-9]{2}\)' NEWS.md || \
+	  { echo "dist: NEWS.md has no dated section for $(VERSION)" >&2; exit 1; }
 	@if t=$$(git rev-parse -q --verify 'refs/tags/v$(VERSION)^{commit}'); then \
 	  test "$$t" = "$$(git rev-parse HEAD)" || \
 	  { echo "dist: v$(VERSION) is a tag on another commit" >&2; exit 1; }; fi

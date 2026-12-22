@@ -2,7 +2,7 @@
 
 What changed in each release of ArgParser, newest first.
 
-## Unreleased
+## 0.2.0 (unreleased)
 
 - The usage is laid out as the Ada `arg_parser`'s is: each option on
   one line, unindented, as `-s ARG, --string=ARG`, with its description
@@ -23,6 +23,12 @@ What changed in each release of ArgParser, newest first.
   one that imports ArgParser leaves `ArgParserHost.o` out of the link
   ("undefined reference to `ArgParserHost_Columns`").  A program's tests
   that embed its usage should unset `COLUMNS`.
+- `make -f pocGNUmakefile install` puts the library in `POCLIBDIR`,
+  `~/.local/lib/poc` by default.
+- `make install`, for voc, puts the modules in `~/.local/lib/voc/include`
+  if `VOC_OBERON_MODULES` isn't set.
+- `Err.Mod`, for voc, is in `voc/` in the source; `make install` still
+  installs it beside `ArgParser.Mod`.
 
 ## 0.1.0 (2026-10-18)
 

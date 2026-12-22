@@ -5,7 +5,7 @@ an Oberon-2 command-line parser built with voc (Vishap Oberon), and
 its example programs `Simple.Mod`, `Commands.Mod`, `OneName.Mod`,
 `Folded.Mod` (a parser with a `filter`, which opp uses on VAX/VMS to
 lowercase options) and `Layout.Mod` (the usage's layout).
-It moved here, with its history, from `~/Repos/Oberon/oberon-tools`.
+It moved here, with its history, from oberon-tools.
 It also holds `voc/Err.Mod`, text output to standard error, which moved
 here from oberon-tools so that it is installed with `ArgParser.Mod`,
 and `ArgParserHost`, which finds the terminal's width for the usage, in
@@ -45,9 +45,9 @@ make dist-sign       # sign it (gpg, GPG_KEY for another key)
   lists the modules a program links, so a stale one leaves a new
   import out of the link.
   Their makefiles find them through `vpath` in `VOC_OBERON_MODULES`, a colon-separated list
-  of directories (default `/usr/local/sw/versions/oberon/voc/include`),
+  of directories (default `~/.local/lib/voc/include`),
   and voc builds it into their own build directories. Its users are
-  `~/Repos/Oberon/oberon-tools` and `~/Repos/Oberon/Ropes`.
+  oberon-tools and Ropes.
 - **After changing `ArgParser.Mod` or `Err.Mod`, run `make test`,
   then `make install`**, then rebuild and test the repos that use
   them. `make install` compiles the voc modules first, so a module

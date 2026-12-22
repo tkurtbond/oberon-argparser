@@ -29,7 +29,7 @@
 #
 # POC selects another poc, by an absolute path, since it runs in poc-build:
 #
-#   make -f pocGNUmakefile POC=$HOME/Repos/Oberon/Peaseblossom/build/bin/poc
+#   make -f pocGNUmakefile POC=$PWD/../Peaseblossom/build/bin/poc
 
 POC ?= poc
 PREFIX ?= $(HOME)/.local
